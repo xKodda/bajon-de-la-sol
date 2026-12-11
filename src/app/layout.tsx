@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Figtree } from "next/font/google";
+import { Preloader } from "@/components/Preloader";
 import { SITE } from "@/config/site";
 import "./globals.css";
 
@@ -34,7 +35,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CL" className={`${display.variable} ${body.variable} antialiased`}>
-      <body className="min-h-dvh bg-bg font-sans text-text">{children}</body>
+      <body className="min-h-dvh bg-bg font-sans text-text">
+        <Preloader />
+        {children}
+      </body>
     </html>
   );
 }

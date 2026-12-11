@@ -19,6 +19,8 @@
   --animate-rise: rise-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-bump: bump 0.28s ease-out;
   --animate-sun: sun 7s ease-in-out infinite;
+  --animate-sun-spin: sun-spin 3s linear infinite;
+  --animate-disc-in: disc-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 
   @keyframes sheet-in {
     from { transform: translateY(32px); opacity: 0; }
@@ -37,6 +39,21 @@
     0%, 100% { transform: translateY(0) rotate(-8deg); }
     50% { transform: translateY(-2px) rotate(8deg); }
   }
+  /* Preloader: giran solo los rayos; el disco con el nombre queda quieto. */
+  @keyframes sun-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes disc-in {
+    from { transform: scale(0.85); opacity: 0; }
+  }
+}
+
+/* Red de seguridad: si el JS no llega a ocultar el preloader, se va solo a los 5 s. */
+.preloader-failsafe {
+  animation: preloader-out 0.3s ease 5s forwards;
+}
+@keyframes preloader-out {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
 @utility scrollbar-none {
