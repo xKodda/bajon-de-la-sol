@@ -1,0 +1,291 @@
+// Carta de Bajón de la Sol. Toda la interfaz se genera desde este arreglo.
+// Nombres y precios transcritos de la carta actual del local (public/images).
+
+export type Protein = "carne" | "lomo" | "pollo";
+
+export const PROTEINS: { id: Protein; label: string }[] = [
+  { id: "carne", label: "Carne" },
+  { id: "lomo", label: "Lomo" },
+  { id: "pollo", label: "Pollo" },
+];
+
+export type SizeOption = { id: string; label: string; detail?: string };
+
+/** Precio único, o un precio por tamaño (en el orden de `Category.sizes`). */
+export type Price = number | number[];
+
+export type Product = {
+  id: string;
+  name: string;
+  description?: string;
+  price?: Price;
+  /** Precios por proteína. Si una proteína no está, el producto no se ofrece con ella. */
+  prices?: Partial<Record<Protein, Price>>;
+  /** Elección sin costo (ej. preparación de una promo). */
+  options?: { label: string; values: string[] };
+  badge?: "popular" | "nuevo";
+  /** Clave de la foto en src/assets/promos (solo promociones). */
+  image?: string;
+};
+
+export type Category = {
+  id: string;
+  title: string;
+  hasProteinSelector?: boolean;
+  layout?: "list" | "grid" | "carousel";
+  sizes?: SizeOption[];
+  /** Prefijo del nombre en el pedido: "Churrasco" + "Italiano". */
+  namePrefix?: string;
+  products: Product[];
+};
+
+const HOTDOG_SIZES: SizeOption[] = [
+  { id: "normal", label: "Normal", detail: "15 cm" },
+  { id: "gigante", label: "Gigante", detail: "25 cm" },
+  { id: "xl", label: "XL", detail: "40 cm" },
+];
+
+const CHURRASCO_PREP = { label: "Preparación", values: ["Italiano", "Queso", "Chacarero", "Palta", "Tomate"] };
+const VIENESA_PREP = { label: "Preparación", values: ["Italiano", "Completo", "Palta"] };
+
+const D = {
+  italiano: "Tomate, palta y mayo",
+  completo: "Tomate, chucrut, americana y mayo",
+  palta: "Palta y mayo",
+  tomate: "Tomate y mayo",
+  luco: "Con queso fundido",
+  dinamico: "Tomate, palta, americana, chucrut y mayo",
+  chacarero: "Tomate, poroto verde y ají verde",
+  brasileno: "Palta y queso",
+  pobreton: "Papas fritas, cebolla y huevo frito",
+  soloCarne: "Solo la proteína, sin agregados",
+};
+
+export const MENU: Category[] = [
+  {
+    id: "promos",
+    title: "Promos",
+    layout: "carousel",
+    products: [
+      {
+        id: "promo-churrasco",
+        name: "Promo churrasco",
+        description: "Elige la proteína y la preparación",
+        prices: { carne: 7400, lomo: 6500, pollo: 6500 },
+        options: CHURRASCO_PREP,
+        image: "as",
+      },
+      { id: "promo-pobreton", name: "Promo churrasco pobretón", description: D.pobreton, price: 9000, image: "churrascos" },
+      {
+        id: "promo-churrasco-hamburguesa",
+        name: "Promo churrasco + hamburguesa",
+        description: "Incluye lata y papas fritas",
+        price: 7400,
+        options: CHURRASCO_PREP,
+        image: "hamburguesas",
+      },
+      {
+        id: "promo-familiar",
+        name: "Promoción familiar",
+        description: "4 promociones de churrasco + 2 italianos de regalo",
+        price: 30500,
+        image: "promociones",
+      },
+      { id: "promo-vienesa-normal", name: "Promo vienesa normal", price: 3500, options: VIENESA_PREP, image: "vienesas" },
+      { id: "promo-vienesa-gigante", name: "Promo vienesa gigante + Express", price: 3300, options: VIENESA_PREP, image: "completos" },
+    ],
+  },
+  {
+    id: "hamburguesas",
+    title: "Hamburguesas",
+    layout: "list",
+    sizes: [
+      { id: "unidad", label: "Unidad" },
+      { id: "promo2x", label: "Promo 2x" },
+    ],
+    products: [
+      {
+        id: "mac-ana",
+        name: "Mac-Ana",
+        description:
+          "Hamburguesa 185 g, queso cheddar, champiñones, papas fritas, cebolla caramelizada, tocino, mayo casera y salsa de queso",
+        price: [5500, 10000],
+        badge: "popular",
+      },
+      {
+        id: "mac-troka",
+        name: "Mac-Troka",
+        description: "Doble hamburguesa, queso cheddar, porotos verdes, cebolla caramelizada, tomate, palta y mayo casera",
+        price: [5000, 8500],
+      },
+      {
+        id: "mac-mary",
+        name: "Mac-Mary",
+        description: "Hamburguesa, salsa de queso, lechuga, queso cheddar, pepinillos, aceitunas y mayo casera",
+        price: [4500, 7000],
+      },
+      {
+        id: "mac-anto",
+        name: "Mac-Anto",
+        description: "Hamburguesa, salsa barbecue, tocino, queso cheddar, pepinillos, mayo casera y cebolla morada",
+        price: [4500, 7000],
+      },
+      {
+        id: "italiana-queso",
+        name: "Italiana o Queso",
+        description: "Hamburguesa, tomate, palta y mayo casera",
+        price: [3500, 6000],
+        options: { label: "Versión", values: ["Italiana", "Queso"] },
+      },
+    ],
+  },
+  {
+    id: "vienesas",
+    title: "Vienesas",
+    layout: "list",
+    namePrefix: "Vienesa",
+    sizes: HOTDOG_SIZES,
+    products: [
+      { id: "vienesa-italiano", name: "Italiano", description: D.italiano, price: [2200, 2800, 3800] },
+      { id: "vienesa-completo", name: "Completo", description: D.completo, price: [2100, 2700, 3700] },
+      { id: "vienesa-palta", name: "Palta", description: D.palta, price: [2200, 2800, 3800] },
+      { id: "vienesa-dinamico", name: "Dinámico", description: D.dinamico, price: [2300, 2900, 3900] },
+      { id: "vienesa-chaparrita", name: "Chaparrita", price: [2200, 2800, 3300] },
+    ],
+  },
+  {
+    id: "as",
+    title: "As",
+    layout: "list",
+    namePrefix: "As",
+    hasProteinSelector: true,
+    sizes: HOTDOG_SIZES,
+    products: [
+      {
+        id: "as-italiano",
+        name: "Italiano",
+        description: D.italiano,
+        prices: { carne: [3500, 4300, 6500], lomo: [2800, 3600, 5700], pollo: [2800, 3600, 5700] },
+      },
+      {
+        id: "as-luco",
+        name: "Luco",
+        description: D.luco,
+        prices: { carne: [3500, 4300, 6500], lomo: [2800, 3600, 5700], pollo: [2800, 3600, 5700] },
+      },
+      {
+        id: "as-palta",
+        name: "Palta",
+        description: D.palta,
+        prices: { carne: [3500, 4300, 6500], lomo: [2800, 3600, 5700], pollo: [2800, 3600, 5700] },
+      },
+      {
+        id: "as-tomate",
+        name: "Tomate",
+        description: D.tomate,
+        prices: { carne: [3300, 4100, 6400], lomo: [2700, 3400, 5500], pollo: [2700, 3400, 5500] },
+      },
+      {
+        id: "as-dinamico",
+        name: "Dinámico",
+        description: D.dinamico,
+        prices: { carne: [3800, 4500, 6800], lomo: [3200, 3700, 5800], pollo: [3200, 3700, 5800] },
+      },
+      {
+        id: "as-chacarero",
+        name: "Chacarero",
+        description: D.chacarero,
+        prices: { carne: [3500, 4300, 6500], lomo: [2800, 3600, 5700], pollo: [2800, 3600, 5700] },
+      },
+      {
+        id: "as-brasileno",
+        name: "Brasileño",
+        description: D.brasileno,
+        prices: { carne: [3800, 4500, 6800], lomo: [3000, 3700, 5800], pollo: [3000, 3700, 5800] },
+      },
+    ],
+  },
+  {
+    id: "churrascos",
+    title: "Churrascos",
+    layout: "list",
+    namePrefix: "Churrasco",
+    hasProteinSelector: true,
+    products: [
+      { id: "churrasco-solo-carne", name: "Solo carne", description: D.soloCarne, prices: { carne: 3000, lomo: 3000, pollo: 3000 } },
+      { id: "churrasco-italiano", name: "Italiano", description: D.italiano, prices: { carne: 4200, lomo: 4000, pollo: 4000 } },
+      { id: "churrasco-completo", name: "Completo", description: D.completo, prices: { pollo: 4000 } },
+      { id: "churrasco-luco", name: "Luco", description: D.luco, prices: { carne: 4200, lomo: 4000, pollo: 4000 } },
+      { id: "churrasco-palta", name: "Palta", description: D.palta, prices: { carne: 4200, lomo: 4000 } },
+      { id: "churrasco-tomate", name: "Tomate", description: D.tomate, prices: { carne: 4200, lomo: 4000, pollo: 4000 } },
+      { id: "churrasco-dinamico", name: "Dinámico", description: D.dinamico, prices: { carne: 4500, lomo: 4200, pollo: 4200 } },
+      { id: "churrasco-chacarero", name: "Chacarero", description: D.chacarero, prices: { carne: 4200, lomo: 4000, pollo: 4000 } },
+      { id: "churrasco-brasileno", name: "Brasileño", description: D.brasileno, prices: { carne: 4500, lomo: 4200, pollo: 4200 } },
+      { id: "churrasco-george", name: "George", prices: { carne: 3500, lomo: 3500, pollo: 3500 } },
+      { id: "churrasco-goliat", name: "Goliat", prices: { carne: 4500, lomo: 4300, pollo: 4300 } },
+      { id: "churrasco-pobreton", name: "Pobretón", description: D.pobreton, prices: { carne: 4900, lomo: 4500, pollo: 4500 } },
+    ],
+  },
+  {
+    id: "papas",
+    title: "Papas",
+    layout: "list",
+    sizes: [
+      { id: "mediana", label: "Mediana" },
+      { id: "grande", label: "Grande" },
+    ],
+    products: [
+      { id: "papas-naturales", name: "Papas naturales", description: "Papas fritas", price: [3500, 4500] },
+      { id: "salchipapa", name: "Salchipapa", description: "Papas fritas con vienesa", price: [4000, 5000] },
+    ],
+  },
+  {
+    id: "bebidas",
+    title: "Bebidas",
+    layout: "grid",
+    products: [
+      { id: "lata", name: "Lata 350 cc", price: 1550 },
+      { id: "express", name: "Bebida Express", price: 900 },
+      { id: "bebida-1-0", name: "Bebida 1,0 L", price: 2000 },
+      { id: "bebida-1-5", name: "Bebida 1,5 L", price: 2500 },
+      { id: "bebida-2-5", name: "Bebida 2,5 L", price: 3300 },
+      { id: "bebida-3-0", name: "Bebida 3,0 L", price: 3500 },
+      { id: "jugo", name: "Jugo individual", price: 1500 },
+      { id: "energetica", name: "Energética", price: 2000 },
+      { id: "agua", name: "Agua mineral", price: 1000 },
+      { id: "te", name: "Té", price: 700 },
+      { id: "cafe", name: "Café", price: 1000 },
+    ],
+  },
+  {
+    id: "agregados",
+    title: "Agregados",
+    layout: "grid",
+    namePrefix: "Agregado",
+    products: [
+      { id: "agregado-palta", name: "Palta", price: 800 },
+      { id: "agregado-tocino", name: "Tocino", price: 800 },
+      { id: "agregado-queso-cheddar", name: "Queso cheddar", price: 1000 },
+      { id: "agregado-queso-normal", name: "Queso normal", price: 1000 },
+      { id: "agregado-champinon", name: "Champiñón", price: 800 },
+      { id: "agregado-cebolla-caramelizada", name: "Cebolla caramelizada", price: 600 },
+      { id: "agregado-cebolla-cruda", name: "Cebolla cruda", price: 500 },
+      { id: "agregado-tomate", name: "Tomate", price: 600 },
+      { id: "agregado-lechuga", name: "Lechuga", price: 500 },
+      { id: "agregado-pepinillos", name: "Pepinillos", price: 500 },
+      { id: "agregado-choclo", name: "Choclo", price: 600 },
+      { id: "agregado-poroto-verde", name: "Poroto verde", price: 800 },
+      { id: "agregado-vienesa", name: "Vienesa", price: 800 },
+      { id: "agregado-carne", name: "Carne", price: 2000 },
+      { id: "agregado-hamburguesa", name: "Hamburguesa", price: 2000 },
+    ],
+  },
+];
+
+// ---------- utilidades ----------
+
+/** Cantidad de productos disponibles por proteína (para el contador del título). */
+export function countByProtein(category: Category): Record<Protein | "all", number> {
+  const count = (p: Protein) => category.products.filter((x) => !x.prices || x.prices[p] !== undefined).length;
+  return { all: category.products.length, carne: count("carne"), lomo: count("lomo"), pollo: count("pollo") };
+}
