@@ -1,4 +1,4 @@
-import { countByProtein, type Category } from "@/data/menu";
+import { countByProtein, isCustomizable, type Category } from "@/data/menu";
 import { FoodIcon, type FoodIconName } from "./FoodIcon";
 import { ProductRow } from "./ProductRow";
 import { ProteinSelector, SizeSelector } from "./ProteinSelector";
@@ -34,6 +34,7 @@ export function SectionHeading({
 /** Sección de lista (Server Component) con selector de proteína y/o tamaño opcional. */
 export function MenuSection({ category }: { category: Category }) {
   const name = category.title.toLowerCase();
+  const customizable = category.products.some(isCustomizable);
   const twoSelectors = category.hasProteinSelector && category.sizes;
 
   return (
@@ -51,6 +52,18 @@ export function MenuSection({ category }: { category: Category }) {
               {category.hasProteinSelector && <ProteinSelector label={`Proteína de ${name}`} />}
               {category.sizes && <SizeSelector label={`Tamaño de ${name}`} compact={!!twoSelectors} />}
             </div>
+          )}
+          {customizable && (
+            <p className="mt-2.5 flex items-center gap-2 text-[13.5px] leading-snug text-muted">
+              {/* Ejemplo de cómo se ve un ingrediente quitado: se entiende sin leer. */}
+              <span aria-hidden="true" className="relative grid size-7 shrink-0 place-items-center rounded-full ring-1 ring-danger/60">
+                <FoodIcon name="mayo" className="size-5 opacity-35 grayscale" />
+                <span className="absolute h-[2px] w-5 -rotate-45 rounded-full bg-danger" />
+              </span>
+              <span>
+                ¿Sin algo? <strong className="font-semibold text-text">Toca el ingrediente</strong> antes de agregar y lo sacamos.
+              </span>
+            </p>
           )}
         </div>
         <ul className="mt-1 px-4 md:grid md:grid-cols-2 md:gap-x-8">

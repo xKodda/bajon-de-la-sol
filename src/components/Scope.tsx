@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { FoodIconName } from "@/components/FoodIcon";
 import { PROTEINS, type Protein, type SizeOption } from "@/data/menu";
+import { withoutLabel } from "@/lib/ingredients";
 import { formatCLP } from "@/lib/format";
 import { priceOf, sizeLabel, type ItemSpec } from "@/lib/pricing";
 import type { CartItem } from "@/lib/whatsapp";
@@ -47,6 +49,9 @@ type ItemState = {
   setProtein: (p: Protein) => void;
   choice?: string;
   setChoice: (c: string) => void;
+  /** Ingredientes que el cliente pidió quitar ("sin mayo"). */
+  removed: FoodIconName[];
+  toggleRemoved: (name: FoodIconName) => void;
 };
 
 const ItemCtx = createContext<ItemState | null>(null);
@@ -62,8 +67,13 @@ export function ItemScope({
 }) {
   const [protein, setProtein] = useState<Protein>("carne");
   const [choice, setChoice] = useState(options?.[0]);
+  const [removed, setRemoved] = useState<FoodIconName[]>([]);
+  const toggleRemoved = (name: FoodIconName) =>
+    setRemoved((r) => (r.includes(name) ? r.filter((n) => n !== name) : [...r, name]));
   return (
-    <ItemCtx.Provider value={{ hasProtein, protein, setProtein, choice, setChoice }}>{children}</ItemCtx.Provider>
+    <ItemCtx.Provider value={{ hasProtein, protein, setProtein, choice, setChoice, removed, toggleRemoved }}>
+      {children}
+    </ItemCtx.Provider>
   );
 }
 
@@ -80,6 +90,7 @@ export function useResolvedItem(spec: ItemSpec): {
   const protein = own?.hasProtein ? own.protein : section?.hasProtein ? section.protein : undefined;
   const size = section?.sizes?.[section.sizeIndex];
   const choice = own?.choice;
+  const without = withoutLabel(own?.removed ?? []);
   const price = priceOf(spec, protein, section?.sizeIndex ?? 0);
   if (price === undefined) return { price, item: null };
 
@@ -87,18 +98,27 @@ export function useResolvedItem(spec: ItemSpec): {
     protein && PROTEINS.find((p) => p.id === protein)!.label,
     size && sizeLabel(size),
     choice,
+    without,
   ].filter((d): d is string => !!d);
 
   return {
     price,
     item: {
-      key: [spec.id, protein ?? "", size?.id ?? "", choice ?? ""].join("|"),
+      key: [spec.id, protein ?? "", size?.id ?? "", choice ?? "", ...removedKey(own?.removed)].join("|"),
       name: spec.orderName,
       details,
       unitPrice: price,
       icon: spec.icon,
     },
   };
+}
+
+/**
+ * Parte "sin" de la clave del pedido. Ordenada, para que "sin mayo ni palta" y "sin palta ni mayo"
+ * sean la misma línea; y vacía si no se quitó nada, para no duplicar líneas de carritos ya guardados.
+ */
+function removedKey(removed: FoodIconName[] = []): string[] {
+  return removed.length ? [[...removed].sort().join(",")] : [];
 }
 
 /** Oculta el producto si no existe para la proteína elegida (ej. Palta en pollo). */

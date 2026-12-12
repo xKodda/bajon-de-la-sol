@@ -32,6 +32,8 @@ export type Product = {
   icon?: FoodIconName;
   /** Ingredientes dibujados bajo la descripción, para entender la preparación de un vistazo. */
   ingredients?: FoodIconName[];
+  /** Ingredientes que son la base del producto y no se pueden quitar (el resto se toca para pedirlo "sin"). */
+  fixed?: FoodIconName[];
 };
 
 export type Category = {
@@ -84,7 +86,14 @@ const I: Record<keyof typeof D, FoodIconName[]> = {
   soloCarne: [],
 };
 
-const prep = (k: keyof typeof D) => ({ description: D[k], ingredients: I[k] });
+// Lo que le da el nombre a la preparación no se puede quitar (un "Palta" sin palta no tiene sentido).
+const F: Partial<Record<keyof typeof D, FoodIconName[]>> = {
+  palta: ["palta"],
+  tomate: ["tomate"],
+  luco: ["queso"],
+};
+
+const prep = (k: keyof typeof D) => ({ description: D[k], ingredients: I[k], fixed: F[k] });
 
 export const MENU: Category[] = [
   {
@@ -133,6 +142,7 @@ export const MENU: Category[] = [
       {
         id: "mac-ana",
         ingredients: ["hamburguesa", "cheddar", "champinon", "papas", "cebollaCaramelizada", "tocino", "mayo", "salsaQueso"],
+        fixed: ["hamburguesa"],
         name: "Mac-Ana",
         description:
           "Hamburguesa 185 g, queso cheddar, champiñones, papas fritas, cebolla caramelizada, tocino, mayo casera y salsa de queso",
@@ -142,6 +152,7 @@ export const MENU: Category[] = [
       {
         id: "mac-troka",
         ingredients: ["hamburguesa", "cheddar", "porotoVerde", "cebollaCaramelizada", "tomate", "palta", "mayo"],
+        fixed: ["hamburguesa"],
         name: "Mac-Troka",
         description: "Doble hamburguesa, queso cheddar, porotos verdes, cebolla caramelizada, tomate, palta y mayo casera",
         price: [5000, 8500],
@@ -149,6 +160,7 @@ export const MENU: Category[] = [
       {
         id: "mac-mary",
         ingredients: ["hamburguesa", "salsaQueso", "lechuga", "cheddar", "pepinillo", "aceituna", "mayo"],
+        fixed: ["hamburguesa"],
         name: "Mac-Mary",
         description: "Hamburguesa, salsa de queso, lechuga, queso cheddar, pepinillos, aceitunas y mayo casera",
         price: [4500, 7000],
@@ -156,6 +168,7 @@ export const MENU: Category[] = [
       {
         id: "mac-anto",
         ingredients: ["hamburguesa", "bbq", "tocino", "cheddar", "pepinillo", "mayo", "cebolla"],
+        fixed: ["hamburguesa"],
         name: "Mac-Anto",
         description: "Hamburguesa, salsa barbecue, tocino, queso cheddar, pepinillos, mayo casera y cebolla morada",
         price: [4500, 7000],
@@ -163,6 +176,7 @@ export const MENU: Category[] = [
       {
         id: "italiana-queso",
         ingredients: ["hamburguesa", "tomate", "palta", "mayo"],
+        fixed: ["hamburguesa"],
         name: "Italiana o Queso",
         description: "Hamburguesa, tomate, palta y mayo casera",
         price: [3500, 6000],
@@ -270,8 +284,8 @@ export const MENU: Category[] = [
       { id: "grande", label: "Grande" },
     ],
     products: [
-      { id: "papas-naturales", ingredients: ["papas"], name: "Papas naturales", description: "Papas fritas", price: [3500, 4500] },
-      { id: "salchipapa", ingredients: ["papas", "vienesa"], name: "Salchipapa", description: "Papas fritas con vienesa", price: [4000, 5000] },
+      { id: "papas-naturales", ingredients: ["papas"], fixed: ["papas"], name: "Papas naturales", description: "Papas fritas", price: [3500, 4500] },
+      { id: "salchipapa", ingredients: ["papas", "vienesa"], fixed: ["papas", "vienesa"], name: "Salchipapa", description: "Papas fritas con vienesa", price: [4000, 5000] },
     ],
   },
   {
@@ -321,6 +335,14 @@ export const MENU: Category[] = [
 ];
 
 // ---------- utilidades ----------
+
+/** ¿Tiene algún ingrediente que se pueda quitar ("sin mayo")? */
+export const isCustomizable = (p: Product) => !!p.ingredients?.some((i) => !p.fixed?.includes(i));
+
+/** Primer producto de la carta (en las listas) donde se muestra la demostración de "toca para quitar". */
+export const COACH_PRODUCT_ID = MENU.filter((c) => (c.layout ?? "list") === "list")
+  .flatMap((c) => c.products)
+  .find(isCustomizable)?.id;
 
 /** Cantidad de productos disponibles por proteína (para el contador del título). */
 export function countByProtein(category: Category): Record<Protein | "all", number> {

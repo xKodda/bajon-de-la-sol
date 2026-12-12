@@ -1,4 +1,4 @@
-import type { Category, Product } from "@/data/menu";
+import { COACH_PRODUCT_ID, type Category, type Product } from "@/data/menu";
 import type { ItemSpec } from "@/lib/pricing";
 import { ExpandableText } from "./ExpandableText";
 import { IngredientIcons } from "./IngredientIcons";
@@ -43,7 +43,14 @@ export function ProductRow({ product, category }: { product: Product; category: 
                 price={<ScopedPrice spec={spec} className="text-[15px] font-semibold text-accent tabular-nums" />}
                 description={product.description}
               />
-              {product.ingredients && product.ingredients.length > 0 && <IngredientIcons items={product.ingredients} />}
+              {product.ingredients && product.ingredients.length > 0 && (
+                <IngredientIcons
+                  items={product.ingredients}
+                  fixed={product.fixed}
+                  productName={product.name}
+                  coach={product.id === COACH_PRODUCT_ID}
+                />
+              )}
               {product.options && (
                 <div className="mt-2">
                   <OptionPills label={`${product.options.label} de ${product.name}`} values={product.options.values} />
