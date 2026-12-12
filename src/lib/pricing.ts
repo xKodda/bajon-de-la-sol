@@ -11,6 +11,8 @@ export type ItemSpec = {
   price?: Price;
   prices?: Partial<Record<Protein, Price>>;
   options?: { label: string; values: string[] };
+  /** Ilustración para la fila del carrito. */
+  icon?: string;
 };
 
 export function priceOf(

@@ -1,14 +1,30 @@
 import { countByProtein, type Category } from "@/data/menu";
+import { FoodIcon, type FoodIconName } from "./FoodIcon";
 import { ProductRow } from "./ProductRow";
 import { ProteinSelector, SizeSelector } from "./ProteinSelector";
 import { SectionCount, SectionScope } from "./Scope";
 
-export function SectionHeading({ id, title, count }: { id: string; title: string; count: React.ReactNode }) {
+export function SectionHeading({
+  id,
+  title,
+  count,
+  icon,
+}: {
+  id: string;
+  title: string;
+  count: React.ReactNode;
+  icon?: FoodIconName;
+}) {
   return (
     <h2
       id={`${id}-titulo`}
-      className="flex items-baseline gap-2 font-display text-[clamp(2rem,9vw,2.5rem)] uppercase leading-none tracking-[0.01em] text-text"
+      className="group/heading flex items-baseline gap-2 font-display text-[clamp(2rem,9vw,2.5rem)] uppercase leading-none tracking-[0.01em] text-text"
     >
+      {icon && (
+        <span className="pop-in-view block size-9 self-center">
+          <FoodIcon name={icon} className="size-full motion-safe:group-hover/heading:animate-wiggle" />
+        </span>
+      )}
       {title}
       {count}
     </h2>
@@ -24,7 +40,12 @@ export function MenuSection({ category }: { category: Category }) {
     <section id={category.id} aria-labelledby={`${category.id}-titulo`} className="scroll-mt-16 pt-8">
       <SectionScope hasProtein={category.hasProteinSelector} sizes={category.sizes}>
         <div className="px-4">
-          <SectionHeading id={category.id} title={category.title} count={<SectionCount counts={countByProtein(category)} />} />
+          <SectionHeading
+            id={category.id}
+            title={category.title}
+            icon={category.icon}
+            count={<SectionCount counts={countByProtein(category)} />}
+          />
           {(category.hasProteinSelector || category.sizes) && (
             <div className="mt-3 space-y-2 md:flex md:gap-2 md:space-y-0 [&>*]:md:flex-1">
               {category.hasProteinSelector && <ProteinSelector label={`Proteína de ${name}`} />}

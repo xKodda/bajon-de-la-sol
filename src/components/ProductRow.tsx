@@ -1,6 +1,7 @@
 import type { Category, Product } from "@/data/menu";
 import type { ItemSpec } from "@/lib/pricing";
 import { ExpandableText } from "./ExpandableText";
+import { IngredientIcons } from "./IngredientIcons";
 import { OptionPills } from "./ProteinSelector";
 import { AddToCart } from "./QuantityStepper";
 import { AvailableOnly, ItemScope, ScopedPrice } from "./Scope";
@@ -12,6 +13,7 @@ export function toSpec(product: Product, category: Category): ItemSpec {
     price: product.price,
     prices: product.prices,
     options: product.options,
+    icon: product.icon ?? category.icon,
   };
 }
 
@@ -41,6 +43,7 @@ export function ProductRow({ product, category }: { product: Product; category: 
                 price={<ScopedPrice spec={spec} className="text-[15px] font-semibold text-accent tabular-nums" />}
                 description={product.description}
               />
+              {product.ingredients && product.ingredients.length > 0 && <IngredientIcons items={product.ingredients} />}
               {product.options && (
                 <div className="mt-2">
                   <OptionPills label={`${product.options.label} de ${product.name}`} values={product.options.values} />

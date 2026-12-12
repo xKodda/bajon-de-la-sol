@@ -96,6 +96,7 @@ export function useResolvedItem(spec: ItemSpec): {
       name: spec.orderName,
       details,
       unitPrice: price,
+      icon: spec.icon,
     },
   };
 }

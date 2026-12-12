@@ -1,11 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import disco from "@/assets/preloader/disco.png";
+import rayos from "@/assets/preloader/rayos.png";
 import { SITE } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { formatCLP } from "@/lib/format";
 import { buildOrderMessage, buildWhatsAppUrl, type CartItem, type Customer } from "@/lib/whatsapp";
 import { useCart } from "@/store/cart";
+import { FoodIcon, isFoodIcon } from "./FoodIcon";
 import { CloseIcon, WhatsAppIcon } from "./icons";
 import { QuantityStepper } from "./QuantityStepper";
 
@@ -117,6 +121,11 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
   if (sentUrl) {
     body = (
       <div className="py-6">
+        {/* El sol del logo celebra el pedido. */}
+        <div aria-hidden="true" className="relative mx-auto mb-4 size-24 motion-safe:animate-disc-in">
+          <Image src={rayos} alt="" fill sizes="96px" className="motion-safe:animate-sun-spin" />
+          <Image src={disco} alt="" fill sizes="96px" />
+        </div>
         <p className="text-[17px] font-semibold">Tu pedido quedó escrito en WhatsApp.</p>
         <p className="mt-1 text-[15px] text-muted">
           Solo falta tocar enviar en el chat. El local te confirma el pedido y el tiempo de entrega.
@@ -261,6 +270,11 @@ function CartRow({ item }: { item: CartItem }) {
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
+        {isFoodIcon(item.icon) && (
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-text/[0.06]">
+            <FoodIcon name={item.icon} className="size-8" />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-semibold leading-tight">{item.name}</p>
           {item.details.length > 0 && <p className="mt-0.5 text-[13px] text-muted">{item.details.join(" · ")}</p>}

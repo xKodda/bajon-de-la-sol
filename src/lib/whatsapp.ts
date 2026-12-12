@@ -11,6 +11,8 @@ export type CartItem = {
   unitPrice: number;
   qty: number;
   note?: string;
+  /** Ilustración del producto (solo visual, no va en el mensaje). */
+  icon?: string;
 };
 
 export type Customer = {

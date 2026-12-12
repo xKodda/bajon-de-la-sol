@@ -23,6 +23,7 @@ export function CartBar() {
           <button
             ref={buttonRef}
             type="button"
+            data-cart-bar=""
             onClick={() => setOpen(true)}
             className="mx-auto flex h-14 w-full max-w-[456px] items-center gap-2 rounded-xl bg-accent px-4 text-bg shadow-lg shadow-black/40 motion-safe:animate-rise"
           >
